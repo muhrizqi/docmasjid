@@ -9,6 +9,7 @@
     <dl class="meta">
       <dt>ID dokumen</dt><dd><code>{{ doc.id }}</code></dd>
       {% if doc.nomor %}<dt>Nomor</dt><dd>{{ doc.nomor }}</dd>{% endif %}
+      {% if doc.kind == 'surat' %}<dt>Perihal</dt><dd>{{ doc.judul or '-' }}</dd>{% endif %}
       {% if doc.keterangan %}<dt>{{ 'Keterangan' if doc.kind == 'sertifikat' else 'Tujuan' }}</dt><dd>{{ doc.keterangan }}</dd>{% endif %}
       {% if ev %}<dt>Acara</dt><dd><a href="{{ url_for('event_detail', event_id=ev.id) }}">{{ ev.nama }}</a></dd>{% endif %}
       <dt>Penandatangan</dt><dd>{{ doc.signer_name }}<br><span class="muted">{{ doc.signer_title }}</span></dd>

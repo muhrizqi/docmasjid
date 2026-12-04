@@ -14,6 +14,14 @@
     <div class="status good"><span>✔</span><div><b>DOKUMEN SAH</b><br>Ditandatangani secara elektronik dan terdaftar di sistem {{ s.org_name }}.</div></div>
   {% endif %}
 
+  {% if doc and doc.kind == 'surat' %}
+  <div class="card perihal-box">
+    <p class="small muted" style="margin:0 0 .3rem">Perihal surat yang ditandatangani</p>
+    <p class="perihal-text">{{ doc.judul or '(perihal tidak dicantumkan)' }}</p>
+    {% if doc.keterangan %}<p class="small" style="margin:.4rem 0 0">Ditujukan kepada: <b>{{ doc.keterangan }}</b></p>{% endif %}
+    <p class="small" style="margin:.6rem 0 0">⚠ Cocokkan perihal{% if doc.nomor %} dan nomor <b>{{ doc.nomor }}</b>{% endif %} di atas dengan surat yang Anda pegang. Jika berbeda, tanda tangan ini kemungkinan disalin dari surat lain.</p>
+  </div>
+  {% endif %}
   {% if doc %}
   <dl class="meta card">
     <dt>Jenis</dt><dd>{{ doc.kind|capitalize }}</dd>
@@ -24,6 +32,7 @@
       {% if ev %}<dt>Acara</dt><dd>{{ ev.nama }}</dd>{% endif %}
     {% else %}
       {% if doc.judul %}<dt>Perihal</dt><dd>{{ doc.judul }}</dd>{% endif %}
+      {% if doc.keterangan %}<dt>Ditujukan kepada</dt><dd>{{ doc.keterangan }}</dd>{% endif %}
     {% endif %}
     <dt>Penandatangan</dt><dd>{{ doc.signer_name }}<br><span class="muted">{{ doc.signer_title }}</span></dd>
     <dt>Waktu tanda tangan</dt><dd>{{ doc.created_at|tgl }}, {{ doc.created_at|jam }} WIB</dd>

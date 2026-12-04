@@ -14,8 +14,9 @@
         <label>File surat (PDF) <input type="file" name="pdf" id="pdf" accept="application/pdf" required></label>
         <p class="small muted">Dari Word: <i>File → Save As → PDF</i>, lalu unggah di sini.</p>
         <label>Nomor surat <input name="nomor" placeholder="mis. 012/TMJ/XII/2026"></label>
-        <label>Perihal <input name="perihal" placeholder="mis. Undangan Pengajian Akbar"></label>
-        <label>Ditujukan kepada <input name="tujuan" placeholder="opsional"></label>
+        <label>Perihal <b style="color:#b3261e">*</b> <input name="perihal" required maxlength="200" placeholder="mis. Undangan Pengajian Akbar"></label>
+        <p class="small muted">Wajib. Perihal ditampilkan di halaman verifikasi QR, agar orang bisa mencocokkan tanda tangan dengan isi surat.</p>
+        <label>Ditujukan kepada <input name="tujuan" maxlength="200" placeholder="opsional, mis. Seluruh jamaah / Dinas Kebudayaan"></label>
       </div>
       <div class="card">
         <h2>2. Posisi tanda tangan</h2>

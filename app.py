@@ -355,6 +355,9 @@ def letter_new():
     if not f or not f.filename.lower().endswith(".pdf"):
         flash("Pilih file surat berformat PDF.", "error")
         return redirect(url_for("letter_new"))
+    if not request.form.get("perihal", "").strip():
+        flash("Perihal surat wajib diisi, karena ditampilkan di halaman verifikasi.", "error")
+        return redirect(url_for("letter_new"))
     src = f.read()
     try:
         page = int(request.form.get("page") or 0)
