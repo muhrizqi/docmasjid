@@ -28,10 +28,10 @@ Aplikasi web untuk menandatangani **surat** dan menerbitkan **sertifikat** (mis.
    | `ADMIN_USERNAME` | nama pengguna untuk masuk, mis. `ketua` |
    | `ADMIN_PASSWORD` | kata sandi yang kuat |
    | `SECRET_KEY` | teks acak panjang (bisa dibuat dengan `openssl rand -hex 32`) |
-   | `BASE_URL` | alamat publik aplikasi, mis. `https://ttd.masjidjogokariyan.com` |
+   | `BASE_URL` | alamat publik aplikasi, mis. `https://dokumenmasjid.lewat.web.id` |
 5. **Persistent Storage** — **wajib**, supaya data tidak hilang setiap deploy ulang:
    *Storages → + Add → Volume Mount*, **Destination Path:** `/data`.
-6. **Domains:** isi domain/subdomain (mis. `https://ttd.masjidjogokariyan.com`) dan arahkan DNS-nya (A record) ke IP server. Coolify akan memasang HTTPS otomatis.
+6. **Domains:** isi domain/subdomain (`https://dokumenmasjid.lewat.web.id`) dan buat A record `dokumenmasjid` di DNS domain `lewat.web.id` yang mengarah ke IP server. Coolify akan memasang HTTPS otomatis.
 7. Klik **Deploy**. Setelah selesai, buka domain tersebut dan masuk.
 
 > **Penting:** `BASE_URL` menentukan isi QR code. Tentukan domainnya **sebelum** menerbitkan dokumen pertama — QR yang sudah tercetak tidak bisa diubah.
