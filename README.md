@@ -38,6 +38,24 @@ Aplikasi web untuk menandatangani **surat** dan menerbitkan **sertifikat** (mis.
 >
 > Aplikasi berjalan di HTTPS (cookie login diatur *secure*). Kalau sementara mencoba lewat `http://` tanpa domain, tambahkan `COOKIE_SECURE=0`.
 
+## Jika memakai Cloudflare → Zoraxy → Coolify
+
+Jalur: pengunjung → Cloudflare → Zoraxy (HTTPS) → Coolify → aplikasi.
+
+**Cara paling sederhana — Zoraxy langsung ke container (tanpa Traefik Coolify):**
+1. Di Coolify, kosongkan kolom **Domains**, lalu isi **Ports Mappings** mis. `8010:8000`.
+2. Di Zoraxy, buat *proxy rule* host `dokumenmasjid.lewat.web.id` → `IP-SERVER:8010` (tanpa TLS ke upstream), dan aktifkan sertifikat ACME untuk domain itu.
+3. Tutup port 8010 dari luar (firewall/security group), supaya aplikasi hanya bisa diakses lewat Zoraxy. Catatan: aturan Docker bisa melewati UFW; pastikan dengan mencoba `http://IP-SERVER:8010` dari luar jaringan.
+
+**Atau — jika aplikasi lain di Coolify sudah diarahkan Zoraxy ke Traefik Coolify:** isi Domains di Coolify dengan **`http://`dokumenmasjid.lewat.web.id** (pakai `http`, bukan `https`). HTTPS sudah ditangani Zoraxy; kalau diisi `https`, Traefik ikut mengurus sertifikat dan bisa terjadi *redirect loop*.
+
+**Cloudflare:**
+- A record `dokumenmasjid` → IP server.
+- SSL/TLS mode: **Full (strict)** setelah Zoraxy punya sertifikat (jangan *Flexible* — menyebabkan redirect loop).
+- Jika Zoraxy gagal mendapatkan sertifikat saat awan oranye aktif, matikan sementara (*DNS only*) sampai sertifikat terbit, atau pakai tantangan DNS-01 di Zoraxy dengan API token Cloudflare.
+
+Aplikasi tidak bergantung pada header proxy untuk QR code karena `BASE_URL` sudah diisi, dan IP asli pengunjung dibaca dari header `CF-Connecting-IP`. Cloudflare memutus permintaan yang lebih dari 100 detik, sehingga penerbitan sertifikat dibatasi 300 per sekali proses (ubah dengan `MAX_BATCH`).
+
 ## Langkah pertama setelah masuk
 
 1. **Pengaturan** → isi nama lengkap & jabatan, unggah foto tanda tangan (tinta gelap di kertas putih, difoto lurus dan terang) atau gambar langsung. Stempel opsional.

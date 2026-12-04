@@ -31,6 +31,7 @@ for d in (DATA_DIR, FILES_DIR, ASSET_DIR):
 ADMIN_USERNAME = os.environ.get("ADMIN_USERNAME", "admin")
 ADMIN_PASSWORD = os.environ.get("ADMIN_PASSWORD", "")
 BASE_URL = os.environ.get("BASE_URL", "").rstrip("/")
+MAX_BATCH = int(os.environ.get("MAX_BATCH", "300"))
 TZ = ZoneInfo(os.environ.get("TZ_NAME", "Asia/Jakarta"))
 
 
@@ -221,7 +222,8 @@ def login():
     if not ADMIN_PASSWORD:
         return render_template("login.html", no_password=True)
     if request.method == "POST":
-        ip = request.remote_addr or "?"
+        # Di belakang Cloudflare, IP asli pengunjung ada di header CF-Connecting-IP
+        ip = request.headers.get("CF-Connecting-IP") or request.remote_addr or "?"
         fails = _failed.get(ip, [])
         fails = [t for t in fails if time.time() - t < 900]
         if len(fails) >= 8:
@@ -617,8 +619,9 @@ def event_issue(event_id):
     if not rows:
         flash("Daftar peserta masih kosong.", "error")
         return redirect(url_for("event_detail", event_id=event_id))
-    if len(rows) > 1000:
-        flash("Maksimal 1000 sertifikat sekali proses.", "error")
+    if len(rows) > MAX_BATCH:
+        flash(f"Maksimal {MAX_BATCH} sertifikat sekali proses (batas waktu Cloudflare 100 detik). "
+              "Bagi daftar menjadi beberapa kali terbit; nomor urut tetap bersambung.", "error")
         return redirect(url_for("event_detail", event_id=event_id))
     s = get_settings()
     d = db()
