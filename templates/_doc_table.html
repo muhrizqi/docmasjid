@@ -1,0 +1,22 @@
+{% set rows = rows if rows is defined else recent %}
+{% if rows %}
+<div class="table-wrap">
+<table>
+  <thead><tr><th>Waktu</th><th>Jenis</th><th>Nomor</th><th>Perihal / Penerima</th><th>ID</th><th>Status</th></tr></thead>
+  <tbody>
+  {% for d in rows %}
+    <tr>
+      <td class="nowrap">{{ d.created_at|tgl }} <span class="muted">{{ d.created_at|jam }}</span></td>
+      <td>{{ d.kind|capitalize }}</td>
+      <td>{{ d.nomor or '—' }}</td>
+      <td><a href="{{ url_for('doc_detail', doc_id=d.id) }}">{{ d.judul or d.original_name or '(tanpa judul)' }}</a>{% if d.keterangan %}<div class="small muted">{{ d.keterangan }}</div>{% endif %}</td>
+      <td><code>{{ d.id }}</code></td>
+      <td>{% if d.revoked %}<span class="tag bad">Dicabut</span>{% else %}<span class="tag good">Sah</span>{% endif %}</td>
+    </tr>
+  {% endfor %}
+  </tbody>
+</table>
+</div>
+{% else %}
+<p class="muted">Belum ada dokumen.</p>
+{% endif %}

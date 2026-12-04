@@ -1,0 +1,20 @@
+{% extends "base.html" %}
+{% block title %}Masuk{% endblock %}
+{% block bodyclass %}center{% endblock %}
+{% block content %}
+<div class="card narrow">
+  <h1>✒ Tanda Tangan Digital</h1>
+  <p class="muted">{{ org_name }}</p>
+  {% if no_password %}
+    <div class="flash error">Kata sandi admin belum diatur. Isi variabel lingkungan <code>ADMIN_PASSWORD</code> di Coolify, lalu deploy ulang.</div>
+  {% else %}
+  <form method="post">
+    <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
+    <label>Nama pengguna <input name="username" autocomplete="username" required autofocus></label>
+    <label>Kata sandi <input name="password" type="password" autocomplete="current-password" required></label>
+    <button class="btn primary full">Masuk</button>
+  </form>
+  {% endif %}
+  <p class="small muted center-text"><a href="{{ url_for('verify_lookup') }}">Cek keaslian dokumen →</a></p>
+</div>
+{% endblock %}

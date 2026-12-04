@@ -1,0 +1,20 @@
+{% extends "base.html" %}
+{% block title %}Beranda{% endblock %}
+{% block content %}
+<h1>Assalamu'alaikum{% if s.signer_name %}, {{ s.signer_name }}{% endif %}</h1>
+{% if not ready %}
+<div class="flash error">Sebelum mulai, lengkapi <a href="{{ url_for('settings_page') }}">nama penandatangan dan gambar tanda tangan</a>.</div>
+{% endif %}
+<div class="grid4">
+  <div class="stat"><b>{{ stats.surat }}</b><span>Surat ditandatangani</span></div>
+  <div class="stat"><b>{{ stats.sertifikat }}</b><span>Sertifikat terbit</span></div>
+  <div class="stat"><b>{{ stats.acara }}</b><span>Acara / lomba</span></div>
+  <div class="stat"><b>{{ stats.dicabut }}</b><span>Dokumen dicabut</span></div>
+</div>
+<div class="actions big">
+  <a class="btn primary" href="{{ url_for('letter_new') }}">✍ Tanda tangani surat</a>
+  <a class="btn" href="{{ url_for('event_form') }}">🏆 Buat sertifikat lomba</a>
+</div>
+<h2>Terakhir ditandatangani</h2>
+{% include "_doc_table.html" with context %}
+{% endblock %}

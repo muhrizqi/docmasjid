@@ -1,0 +1,17 @@
+{% set public = True %}
+{% extends "base.html" %}
+{% block title %}Cek keaslian dokumen{% endblock %}
+{% block bodyclass %}public{% endblock %}
+{% block content %}
+<div class="verify">
+  <p class="org">{{ s.org_name }}</p>
+  <h1>Cek keaslian dokumen</h1>
+  <div class="card">
+    <p>Pindai QR code pada dokumen, atau masukkan ID dokumen (10 karakter di bawah QR code).</p>
+    <form method="get" class="inline-form">
+      <input name="id" placeholder="mis. 7K2MHQ9XPA" required>
+      <button class="btn primary">Cek</button>
+    </form>
+  </div>
+</div>
+{% endblock %}

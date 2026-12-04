@@ -1,0 +1,52 @@
+{% extends "base.html" %}
+{% block title %}Tanda tangani surat{% endblock %}
+{% block content %}
+<h1>Tanda tangani surat</h1>
+{% if not has_sig or not s.signer_name %}
+<div class="flash error">Gambar tanda tangan / nama penandatangan belum diatur. <a href="{{ url_for('settings_page') }}">Atur sekarang</a>.</div>
+{% endif %}
+<form method="post" enctype="multipart/form-data" id="letter-form">
+  <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
+  <div class="layout2">
+    <div>
+      <div class="card">
+        <h2>1. Surat</h2>
+        <label>File surat (PDF) <input type="file" name="pdf" id="pdf" accept="application/pdf" required></label>
+        <p class="small muted">Dari Word: <i>File → Save As → PDF</i>, lalu unggah di sini.</p>
+        <label>Nomor surat <input name="nomor" placeholder="mis. 012/TMJ/XII/2026"></label>
+        <label>Perihal <input name="perihal" placeholder="mis. Undangan Pengajian Akbar"></label>
+        <label>Ditujukan kepada <input name="tujuan" placeholder="opsional"></label>
+      </div>
+      <div class="card">
+        <h2>2. Posisi tanda tangan</h2>
+        <p class="small">Klik atau geser kotak hijau pada pratinjau di samping untuk menaruh tanda tangan.</p>
+        <div class="row3">
+          <label>Halaman <input type="number" name="page" id="page" value="0" min="0"><span class="small muted">0 = halaman terakhir</span></label>
+          <label>Ukuran <input type="number" name="scale" id="scale" value="1" min="0.5" max="2" step="0.05"></label>
+        </div>
+        <div class="row3">
+          <label>Dari kiri (%) <input type="number" name="x_pct" id="x_pct" value="55" step="0.1"></label>
+          <label>Dari atas (%) <input type="number" name="y_pct" id="y_pct" value="72" step="0.1"></label>
+        </div>
+        <label class="check"><input type="checkbox" name="show_name" id="show_name" value="1" checked> Cetak nama &amp; jabatan di bawah tanda tangan</label>
+        <p class="small muted">Matikan jika nama &amp; jabatan sudah tertulis di surat.</p>
+      </div>
+      <div class="actions">
+        <button class="btn" name="action" value="preview" formtarget="_blank">👁 Pratinjau dulu</button>
+        <button class="btn primary" name="action" value="sign" onclick="return confirm('Tandatangani surat ini sekarang?')">✍ Tandatangani</button>
+      </div>
+    </div>
+    <div class="card">
+      <h2>Pratinjau halaman</h2>
+      <div id="stage" class="stage"><p class="muted" id="stage-empty">Pilih file PDF untuk melihat pratinjau.</p>
+        <canvas id="pdfcanvas"></canvas>
+        <div id="box" class="sigbox" hidden><span>QR</span><em>Tanda tangan</em></div>
+      </div>
+    </div>
+  </div>
+</form>
+{% endblock %}
+{% block scripts %}
+<script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js"></script>
+<script src="{{ url_for('static', filename='place.js') }}"></script>
+{% endblock %}

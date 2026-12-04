@@ -1,0 +1,13 @@
+{% extends "base.html" %}
+{% block title %}Surat{% endblock %}
+{% block content %}
+<div class="head-row">
+  <h1>Arsip surat</h1>
+  <a class="btn primary" href="{{ url_for('letter_new') }}">✍ Tanda tangani surat baru</a>
+</div>
+<form class="search" method="get">
+  <input name="q" value="{{ q }}" placeholder="Cari nomor, perihal, tujuan, atau ID…">
+  <button class="btn">Cari</button>
+</form>
+{% include "_doc_table.html" with context %}
+{% endblock %}

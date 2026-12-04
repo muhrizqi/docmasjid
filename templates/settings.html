@@ -1,0 +1,52 @@
+{% extends "base.html" %}
+{% block title %}Pengaturan{% endblock %}
+{% block content %}
+<h1>Pengaturan</h1>
+<form method="post" enctype="multipart/form-data" id="settings-form">
+  <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
+  <div class="card">
+    <h2>Lembaga</h2>
+    <label>Nama lembaga <input name="org_name" value="{{ s.org_name }}"></label>
+    <label>Alamat (tampil di kop sertifikat bawaan) <input name="org_address" value="{{ s.org_address }}"></label>
+    <label>Kota (untuk baris "Kota, tanggal") <input name="city" value="{{ s.city }}"></label>
+  </div>
+  <div class="card">
+    <h2>Penandatangan</h2>
+    <div class="row2">
+      <label>Nama lengkap <input name="signer_name" value="{{ s.signer_name }}" required placeholder="mis. H. Muhammad ..."></label>
+      <label>Jabatan <input name="signer_title" value="{{ s.signer_title }}"></label>
+    </div>
+  </div>
+  <div class="card">
+    <h2>Gambar tanda tangan</h2>
+    <div class="row2">
+      <div>
+        <p class="muted small">Saat ini:</p>
+        <div class="sig-preview">{% if has_sig %}<img src="{{ url_for('asset', name='signature') }}?v={{ v }}" alt="tanda tangan">{% else %}<span class="muted">Belum ada</span>{% endif %}</div>
+      </div>
+      <div>
+        <p class="small"><b>Cara 1 —</b> unggah foto/scan tanda tangan di kertas putih (tinta hitam/biru):</p>
+        <input type="file" name="signature_file" accept="image/png,image/jpeg">
+        <p class="small"><b>Cara 2 —</b> gambar langsung di kotak ini (bisa dengan jari di HP):</p>
+        <canvas id="pad" width="600" height="220"></canvas>
+        <div class="actions"><button type="button" class="btn small" id="pad-clear">Hapus coretan</button></div>
+        <input type="hidden" name="signature_drawn" id="signature_drawn">
+      </div>
+    </div>
+    <label class="check"><input type="checkbox" name="remove_white" value="1" checked> Hapus latar putih otomatis dari foto (disarankan)</label>
+  </div>
+  <div class="card">
+    <h2>Stempel (opsional)</h2>
+    <div class="row2">
+      <div class="sig-preview">{% if has_stamp %}<img src="{{ url_for('asset', name='stamp') }}?v={{ v }}" alt="stempel">{% else %}<span class="muted">Belum ada</span>{% endif %}</div>
+      <div>
+        <p class="small">Unggah foto stempel lembaga. Akan ditempel sedikit menimpa tanda tangan, seperti cap basah.</p>
+        <input type="file" name="stamp_file" accept="image/png,image/jpeg">
+        {% if has_stamp %}<label class="check"><input type="checkbox" name="delete_stamp" value="1"> Hapus stempel</label>{% endif %}
+      </div>
+    </div>
+  </div>
+  <button class="btn primary">Simpan pengaturan</button>
+</form>
+{% endblock %}
+{% block scripts %}<script src="{{ url_for('static', filename='pad.js') }}"></script>{% endblock %}

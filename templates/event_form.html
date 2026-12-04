@@ -1,0 +1,51 @@
+{% extends "base.html" %}
+{% block title %}{{ 'Ubah acara' if ev else 'Acara baru' }}{% endblock %}
+{% block content %}
+<h1>{{ 'Ubah acara' if ev else 'Acara / lomba baru' }}</h1>
+<form method="post" enctype="multipart/form-data">
+  <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
+  <div class="card">
+    <h2>Data acara</h2>
+    <label>Nama acara (untuk arsip) <input name="nama" required value="{{ ev.nama if ev else '' }}" placeholder="mis. Lomba Ramadhan Anak 1448 H"></label>
+    <label>Kalimat acara di sertifikat
+      <textarea name="acara_text" rows="2" placeholder="mis. dalam Lomba Ramadhan Anak yang diselenggarakan oleh Takmir Masjid Jogokariyan">{{ ev.acara_text if ev else '' }}</textarea></label>
+    <div class="row2">
+      <label>Tanggal di sertifikat <input name="tanggal_text" value="{{ ev.tanggal_text if ev else default_tanggal }}"></label>
+      <label>Format nomor sertifikat <input name="nomor_format" value="{{ ev.nomor_format if ev else default_nomor }}">
+        <span class="small muted"><code>{no}</code> diganti nomor urut 001, 002, … Kosongkan jika tanpa nomor.</span></label>
+    </div>
+  </div>
+
+  <div class="card">
+    <h2>Desain sertifikat</h2>
+    <p class="small">Tanpa template, aplikasi memakai desain bawaan (bingkai hijau-emas, kop lembaga). Jika punya desain sendiri dari Canva/CorelDraw, ekspor sebagai <b>PDF atau PNG ukuran A4</b> dengan bagian nama, keterangan, dan tanda tangan <b>dikosongkan</b>.</p>
+    {% if ev and ev.template_file %}
+      <p>Template saat ini: <span class="tag">{{ ev.template_kind|upper }}</span>
+      <label class="check"><input type="checkbox" name="use_default" value="1"> Kembali ke desain bawaan</label></p>
+    {% endif %}
+    <label>Unggah template (opsional) <input type="file" name="template" accept="application/pdf,image/png,image/jpeg"></label>
+  </div>
+
+  <div class="card">
+    <h2>Tata letak teks</h2>
+    <p class="small muted">Posisi dalam persen dari atas halaman. Biarkan nilai bawaan jika memakai desain bawaan. Gunakan tombol <b>Pratinjau</b> di halaman acara untuk mengecek.</p>
+    <div class="row4">
+      <label>Nama: posisi (%) <input type="number" step="0.5" name="name_y" value="{{ cfg.name_y }}"></label>
+      <label>Nama: ukuran <input type="number" step="1" name="name_size" value="{{ cfg.name_size }}"></label>
+      <label>Keterangan: posisi <input type="number" step="0.5" name="ket_y" value="{{ cfg.ket_y }}"></label>
+      <label>Keterangan: ukuran <input type="number" step="1" name="ket_size" value="{{ cfg.ket_size }}"></label>
+      <label>Kalimat acara: posisi <input type="number" step="0.5" name="acara_y" value="{{ cfg.acara_y }}"></label>
+      <label>Kalimat acara: ukuran <input type="number" step="1" name="acara_size" value="{{ cfg.acara_size }}"></label>
+      <label>Nomor: posisi <input type="number" step="0.5" name="nomor_y" value="{{ cfg.nomor_y }}"></label>
+      <label>Nomor: ukuran <input type="number" step="1" name="nomor_size" value="{{ cfg.nomor_size }}"></label>
+      <label>TTD: dari kiri (%) <input type="number" step="0.5" name="sig_x" value="{{ cfg.sig_x }}"></label>
+      <label>TTD: dari atas (%) <input type="number" step="0.5" name="sig_y" value="{{ cfg.sig_y }}"></label>
+      <label>TTD: ukuran <input type="number" step="0.05" name="sig_scale" value="{{ cfg.sig_scale }}"></label>
+      <label>Warna nama <input type="color" name="text_color" value="{{ cfg.text_color }}"></label>
+    </div>
+    <label class="check"><input type="checkbox" name="show_acara" value="1" {% if cfg.show_acara %}checked{% endif %}> Tampilkan kalimat acara</label>
+    <label class="check"><input type="checkbox" name="date_line" value="1" {% if cfg.date_line %}checked{% endif %}> Tampilkan "Kota, tanggal" di atas tanda tangan</label>
+  </div>
+  <button class="btn primary">Simpan</button>
+</form>
+{% endblock %}

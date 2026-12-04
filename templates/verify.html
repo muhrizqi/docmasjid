@@ -1,0 +1,47 @@
+{% set public = True %}
+{% extends "base.html" %}
+{% block title %}Verifikasi {{ doc_id }}{% endblock %}
+{% block bodyclass %}public{% endblock %}
+{% block content %}
+<div class="verify">
+  <p class="org">{{ s.org_name }}</p>
+  <h1>Verifikasi Dokumen</h1>
+  {% if not doc %}
+    <div class="status bad"><span>✖</span><div><b>TIDAK DITEMUKAN</b><br>Dokumen dengan ID <code>{{ doc_id }}</code> tidak terdaftar. Dokumen ini kemungkinan bukan terbitan resmi.</div></div>
+  {% elif doc.revoked %}
+    <div class="status bad"><span>✖</span><div><b>TIDAK BERLAKU</b><br>Dokumen ini telah dicabut pada {{ doc.revoked_at|tgl }}{% if doc.revoked_reason %} ({{ doc.revoked_reason }}){% endif %}.</div></div>
+  {% else %}
+    <div class="status good"><span>✔</span><div><b>DOKUMEN SAH</b><br>Ditandatangani secara elektronik dan terdaftar di sistem {{ s.org_name }}.</div></div>
+  {% endif %}
+
+  {% if doc %}
+  <dl class="meta card">
+    <dt>Jenis</dt><dd>{{ doc.kind|capitalize }}</dd>
+    {% if doc.nomor %}<dt>Nomor</dt><dd>{{ doc.nomor }}</dd>{% endif %}
+    {% if doc.kind == 'sertifikat' %}
+      <dt>Diberikan kepada</dt><dd><b>{{ doc.judul }}</b></dd>
+      {% if doc.keterangan %}<dt>Keterangan</dt><dd>{{ doc.keterangan }}</dd>{% endif %}
+      {% if ev %}<dt>Acara</dt><dd>{{ ev.nama }}</dd>{% endif %}
+    {% else %}
+      {% if doc.judul %}<dt>Perihal</dt><dd>{{ doc.judul }}</dd>{% endif %}
+    {% endif %}
+    <dt>Penandatangan</dt><dd>{{ doc.signer_name }}<br><span class="muted">{{ doc.signer_title }}</span></dd>
+    <dt>Waktu tanda tangan</dt><dd>{{ doc.created_at|tgl }}, {{ doc.created_at|jam }} WIB</dd>
+    <dt>ID dokumen</dt><dd><code>{{ doc.id }}</code></dd>
+  </dl>
+
+  <div class="card">
+    <h2>Cek keaslian file</h2>
+    <p class="small">Punya file PDF-nya? Unggah di sini untuk memastikan isinya sama persis dengan yang ditandatangani (tidak diedit).</p>
+    {% if check == 'cocok' %}<div class="flash ok">✔ File COCOK — isi dokumen asli, tidak diubah.</div>{% endif %}
+    {% if check == 'beda' %}<div class="flash error">✖ File BERBEDA dari yang ditandatangani. Dokumen mungkin telah diedit, atau ini hasil cetak/scan ulang.</div>{% endif %}
+    <form method="post" enctype="multipart/form-data" class="inline-form">
+      <input type="file" name="file" accept="application/pdf" required>
+      <button class="btn">Cek</button>
+    </form>
+    <details class="small muted"><summary>Sidik jari SHA-256</summary><code class="hash">{{ doc.sha256 }}</code></details>
+  </div>
+  {% endif %}
+  <p class="small muted center-text"><a href="{{ url_for('verify_lookup') }}">Cek dokumen lain</a></p>
+</div>
+{% endblock %}

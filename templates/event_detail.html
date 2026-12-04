@@ -1,0 +1,41 @@
+{% extends "base.html" %}
+{% block title %}{{ ev.nama }}{% endblock %}
+{% block content %}
+<p><a href="{{ url_for('events') }}">← Semua acara</a></p>
+<div class="head-row">
+  <h1>{{ ev.nama }}</h1>
+  <a class="btn" href="{{ url_for('event_form', event_id=ev.id) }}">⚙ Ubah desain &amp; data</a>
+</div>
+<p class="muted">{{ ev.tanggal_text }} · Desain: {{ 'bawaan' if (ev.template_kind or 'default') == 'default' else 'template ' ~ ev.template_kind|upper }}</p>
+
+<form method="post" enctype="multipart/form-data" class="card" id="issue-form">
+  <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
+  <h2>Terbitkan sertifikat</h2>
+  <div class="row2">
+    <label>Daftar peserta — satu orang per baris, format <code>Nama ; Keterangan</code>
+      <textarea name="peserta" rows="8" placeholder="Ahmad Fauzan ; Juara 1 Lomba Adzan&#10;Siti Aisyah ; Juara 2 Lomba Tartil Al-Qur'an&#10;Rizky Ramadhan ; Peserta Lomba Cerdas Cermat"></textarea></label>
+    <div>
+      <label>…atau unggah Excel / CSV <input type="file" name="file_peserta" accept=".xlsx,.csv,.txt"></label>
+      <p class="small muted">Kolom A = Nama, kolom B = Keterangan (mis. "Juara 1 Lomba Adzan"). Baris judul "Nama" otomatis dilewati.</p>
+      <p class="small">Tekan <b>Pratinjau</b> untuk melihat contoh dengan peserta baris pertama (tidak disimpan).</p>
+    </div>
+  </div>
+  <div class="actions">
+    <button class="btn" formaction="{{ url_for('event_preview', event_id=ev.id) }}" formtarget="_blank">👁 Pratinjau</button>
+    <button class="btn primary" formaction="{{ url_for('event_issue', event_id=ev.id) }}" onclick="return confirm('Terbitkan & tandatangani semua sertifikat ini?')">✍ Tandatangani &amp; terbitkan</button>
+  </div>
+</form>
+
+<div class="head-row">
+  <h2>Sertifikat terbit ({{ docs|length }})</h2>
+  {% if docs %}
+  <div class="actions">
+    <a class="btn small" href="{{ url_for('event_zip', event_id=ev.id) }}">⬇ ZIP (per orang)</a>
+    <a class="btn small" href="{{ url_for('event_merged', event_id=ev.id) }}">⬇ PDF gabungan (untuk cetak)</a>
+    <a class="btn small" href="{{ url_for('event_csv', event_id=ev.id) }}">⬇ Rekap Excel (CSV)</a>
+  </div>
+  {% endif %}
+</div>
+{% set rows = docs %}
+{% include "_doc_table.html" with context %}
+{% endblock %}

@@ -1,0 +1,43 @@
+{% extends "base.html" %}
+{% block title %}Dokumen {{ doc.id }}{% endblock %}
+{% block content %}
+<p><a href="{{ url_for('event_detail', event_id=ev.id) if ev else url_for('letters') }}">← Kembali</a></p>
+<h1>{{ doc.kind|capitalize }}: {{ doc.judul or doc.original_name }}</h1>
+{% if doc.revoked %}<div class="flash error">Dokumen ini telah <b>DICABUT</b> pada {{ doc.revoked_at|tgl }}{% if doc.revoked_reason %} — {{ doc.revoked_reason }}{% endif %}.</div>{% endif %}
+<div class="layout2">
+  <div class="card">
+    <dl class="meta">
+      <dt>ID dokumen</dt><dd><code>{{ doc.id }}</code></dd>
+      {% if doc.nomor %}<dt>Nomor</dt><dd>{{ doc.nomor }}</dd>{% endif %}
+      {% if doc.keterangan %}<dt>{{ 'Keterangan' if doc.kind == 'sertifikat' else 'Tujuan' }}</dt><dd>{{ doc.keterangan }}</dd>{% endif %}
+      {% if ev %}<dt>Acara</dt><dd><a href="{{ url_for('event_detail', event_id=ev.id) }}">{{ ev.nama }}</a></dd>{% endif %}
+      <dt>Penandatangan</dt><dd>{{ doc.signer_name }}<br><span class="muted">{{ doc.signer_title }}</span></dd>
+      <dt>Waktu</dt><dd>{{ doc.created_at|tgl }}, pukul {{ doc.created_at|jam }} WIB</dd>
+      <dt>Sidik jari SHA-256</dt><dd><code class="hash">{{ doc.sha256 }}</code></dd>
+      <dt>Link verifikasi</dt><dd><a href="{{ vurl }}" target="_blank">{{ vurl }}</a></dd>
+    </dl>
+    <div class="actions">
+      <a class="btn primary" href="{{ url_for('doc_download', doc_id=doc.id) }}">⬇ Unduh PDF</a>
+      <a class="btn" href="{{ url_for('doc_download', doc_id=doc.id, lihat=1) }}" target="_blank">Buka</a>
+    </div>
+  </div>
+  <div class="card">
+    {% if doc.revoked %}
+      <h2>Pulihkan</h2>
+      <form method="post" action="{{ url_for('doc_revoke', doc_id=doc.id) }}">
+        <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
+        <input type="hidden" name="undo" value="1">
+        <button class="btn">Batalkan pencabutan</button>
+      </form>
+    {% else %}
+      <h2>Cabut dokumen</h2>
+      <p class="small">Jika ada salah ketik atau dokumen tidak berlaku lagi, cabut di sini. Siapa pun yang memindai QR-nya akan melihat status <b>TIDAK BERLAKU</b>. Setelah itu tanda tangani versi yang benar.</p>
+      <form method="post" action="{{ url_for('doc_revoke', doc_id=doc.id) }}" onsubmit="return confirm('Cabut dokumen ini?')">
+        <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
+        <label>Alasan <input name="reason" placeholder="mis. salah penulisan nama"></label>
+        <button class="btn danger">Cabut dokumen</button>
+      </form>
+    {% endif %}
+  </div>
+</div>
+{% endblock %}

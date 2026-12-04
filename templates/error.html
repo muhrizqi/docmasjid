@@ -1,0 +1,10 @@
+{% extends "base.html" %}
+{% block title %}Galat {{ code }}{% endblock %}
+{% block bodyclass %}center{% endblock %}
+{% block content %}
+<div class="card narrow center-text">
+  <h1>{{ code }}</h1>
+  <p>{{ msg }}</p>
+  <p><a href="javascript:history.back()">← Kembali</a></p>
+</div>
+{% endblock %}

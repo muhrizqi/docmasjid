@@ -1,0 +1,20 @@
+{% extends "base.html" %}
+{% block title %}Sertifikat{% endblock %}
+{% block content %}
+<div class="head-row">
+  <h1>Acara &amp; lomba</h1>
+  <a class="btn primary" href="{{ url_for('event_form') }}">+ Acara baru</a>
+</div>
+<p class="muted">Satu acara = satu desain sertifikat. Di dalamnya Bapak bisa menerbitkan sertifikat untuk banyak peserta sekaligus.</p>
+{% if rows %}
+<div class="cards">
+  {% for e in rows %}
+  <a class="card linkcard" href="{{ url_for('event_detail', event_id=e.id) }}">
+    <b>{{ e.nama }}</b>
+    <span class="muted small">{{ e.tanggal_text or '' }}</span>
+    <span class="tag">{{ e.jumlah }} sertifikat</span>
+  </a>
+  {% endfor %}
+</div>
+{% else %}<p class="muted">Belum ada acara.</p>{% endif %}
+{% endblock %}
